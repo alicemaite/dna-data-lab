@@ -13,8 +13,12 @@ with open("secuencias.fasta", "r") as archivo:
         # Distinguir el identificador de la secuencia de ADN
         if linea.startswith(">"):
             identificador = linea[1:]
+
+            # Inicializar la secuencia al encontrar su identificador
+            secuencias[identificador] = ""
         else:
-            secuencias[identificador] = linea
+            # Concatenar las bases si la secuencia ocupa varias líneas
+            secuencias[identificador] += linea
 
 
 # Funciones para el análisis de las secuencias
@@ -40,6 +44,15 @@ def calcular_gc(secuencia):
     if longitud != 0:
         return (frecuencias["C"] + frecuencias["G"]) * 100 / longitud
 
+# Verificar que la secuencia no esté vacía y contenga solo bases válidas
+def validar_secuencia(secuencia):
+    if len(secuencia) != 0:
+        for base in secuencia:
+            if base not in "ATGC":
+                return False
+        return True
+    return False
+
 
 # Generación del archivo de resultados en formato Markdown
 with open("resultados.md", "w", encoding="utf-8") as archivo:
@@ -50,6 +63,10 @@ with open("resultados.md", "w", encoding="utf-8") as archivo:
 
     # Analizar cada secuencia y agregar una fila a la tabla
     for identificador, secuencia in secuencias.items():
+        # Omitir las secuencias inválidas antes de realizar el análisis
+        if not validar_secuencia(secuencia):
+            print(f"Advertencia: {identificador} no es válida.")
+            continue
         longitud = calcular_longitud(secuencia)
         frecuencias = calcular_frecuencias(secuencia)
         gc = calcular_gc(secuencia)
